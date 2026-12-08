@@ -15,6 +15,7 @@ dependencies = []
 [project.optional-dependencies]
 test = ["pytest>=7,<9"]
 image = ["Pillow>=10,<13"]
+vision-yolo = ["ultralytics>=8.4,<9"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
