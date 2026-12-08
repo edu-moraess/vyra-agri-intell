@@ -67,3 +67,44 @@ class DerivedMeasurement:
             raise ValueError("measurement id, unit and inputs are required")
         if not math.isfinite(self.value):
             raise ValueError("measurement value must be finite")
+
+
+@dataclass(frozen=True)
+class ArtifactEnvelope:
+    """Versioned transport envelope for a traceable VYRA artifact.
+
+    The payload remains domain-specific and opaque to the core. Its SHA-256 is
+    calculated by the producer over the canonical artifact bytes.
+    """
+
+    artifact_id: str
+    artifact_type: str
+    schema_version: str
+    created_at: datetime
+    provenance: Provenance
+    payload_sha256: str
+    payload: Any
+    metadata: Mapping[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        for name, value in (
+            ("artifact_id", self.artifact_id),
+            ("artifact_type", self.artifact_type),
+            ("schema_version", self.schema_version),
+        ):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        if not isinstance(self.created_at, datetime):
+            raise ValueError("created_at must be a datetime")
+        if self.created_at.tzinfo is None or self.created_at.utcoffset() is None:
+            raise ValueError("created_at must be timezone-aware")
+        if not isinstance(self.provenance, Provenance):
+            raise ValueError("provenance must be a Provenance value")
+        if (
+            not isinstance(self.payload_sha256, str)
+            or len(self.payload_sha256) != 64
+            or any(char not in "0123456789abcdefABCDEF" for char in self.payload_sha256)
+        ):
+            raise ValueError("payload_sha256 must be a 64-character hexadecimal SHA-256")
+        if not isinstance(self.metadata, Mapping):
+            raise ValueError("metadata must be a mapping")
