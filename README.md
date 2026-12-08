@@ -26,6 +26,18 @@ Transformar imagens e ortofotos agrícolas em evidências visuais e espaciais ra
 - 2.4 — Evaluation Framework: em implementação; validação com fixtures sintéticas.
 - 2.5 — Primeiro experimento real: pendente de fonte licenciada, ground truth auditado e protocolo aprovado.
 
+### Incremento experimental — adaptador YOLO
+
+A branch `feature/agri-yolo11-adapter` adiciona:
+- adaptador opcional para checkpoints Ultralytics/YOLO, sem importar o framework no core;
+- conversão explícita de frames RGB uint8 para entrada do backend;
+- mapeamento de caixas XYXY para o referencial de imagem/tile;
+- identificação do checkpoint por SHA-256 e preservação do run ID;
+- envelope versionado de artefato reutilizando o contrato `Provenance`;
+- testes com predictor simulado, sem carregar pesos nem executar inferência real.
+
+Esse incremento está **em validação** e não foi integrado à `main`. A inferência com o checkpoint B0 será uma etapa controlada separada.
+
 ## Princípios
 
 - Separar observações, predições, medições derivadas, estimativas estatísticas, interpretações agronômicas e recomendações.
